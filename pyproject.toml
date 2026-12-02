@@ -1,0 +1,26 @@
+[project]
+name = "quandary"
+version = "0.5.0"
+description = "Quandary resolver (CLI version)."
+readme = "README.md"
+license = "GPL-3.0-only"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [
+    {"name" = "Steve Cooper"}
+]
+maintainers = [
+    {"name" = "Steve Cooper"}
+]
+dependencies = ["pyyaml >= 6.0"]
+
+[project.scripts]
+quandary = "quandary:main.main"
+
+[build-system]
+requires = ["uv_build>=0.13.6,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+source-exclude = [".DS_Store"]
+wheel-exclude = [".DS_Store"]

@@ -1,4 +1,4 @@
-# Copyright (C) 2022, Steven Cooper
+# Copyright (C) 2022-26, Steven Cooper
 #
 # This file is part of Quandary.
 #
@@ -19,20 +19,34 @@ import os
 import sys
 
 
-def error(message: str):
+def info(*messages: str):
     """
-    Display error message.
+    Display error messages.
 
-    :param message: error message
+    Args:
+        messages: error messages
     """
-    sys.stderr.write(f'ERROR: {message}{os.linesep}')
+    for message in messages:
+        sys.stdout.write(f'{message}{os.linesep}')
 
 
-def critical_error(message: str):
+def error(*messages: str):
     """
-    Display critical error message and exit.
+    Display error messages.
 
-    :param message: error message
+    Args:
+        messages: error messages
     """
-    sys.stderr.write(f'CRITICAL: {message}{os.linesep}')
-    sys.exit(1)
+    for message in messages:
+        sys.stderr.write(f'ERROR: {message}{os.linesep}')
+
+
+def critical_error(*messages: str):
+    """
+    Display critical error messages and exit.
+
+    Args:
+        messages: error messages
+    """
+    for message in messages:
+        sys.stderr.write(f'CRITICAL: {message}{os.linesep}')

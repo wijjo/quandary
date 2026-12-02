@@ -1,0 +1,48 @@
+quandary:
+  description: Premium E-Readers
+
+choices:
+  S:
+    name: Kobo Sage
+    cost: 260
+  L:
+    name: Kobo Libra 2
+    cost: 180
+  P:
+    name: Paperwhite Signature
+    cost: 152
+
+criteria:
+  A:
+    name: Annotation support
+    ratings: ______________LP__________________________S_______
+  B:
+    name: Battery and power
+    ratings: ______________________S_______________PL__________
+  C:
+    name: Cost
+    ratings: __________S___________L___P_______________________
+  D:
+    name: Display
+    ratings: ____________________________________P___L___S_____
+  E:
+    name: Ergonomics
+    ratings: ______________________________P_____S___L_________
+  F:
+    name: File format support
+    ratings: ____________________________________P__L______S___
+  L:
+    name: Library
+    ratings: __________________________P_____________________SL
+  S:
+    name: Store
+    ratings: ________________________SL_______________________P
+  U:
+    name: Usability
+    ratings: ______________________________P________LS_________
+  V:
+    name: Versatility
+    ratings: ___________P______________________SL______________
+
+priorities:
+  ratings: _____A____________V____C__F__B___U___S___DE___L___

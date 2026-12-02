@@ -1,4 +1,4 @@
-# Copyright (C) 2022, Steven Cooper
+# Copyright (C) 2022-26, Steven Cooper
 #
 # This file is part of Quandary.
 #
@@ -18,12 +18,20 @@
 """Quandary analysis."""
 
 import random
-from typing import List, Set, Iterable, Optional
+from collections.abc import Iterable
 
-from .data import Quandary, Results, GenericLetter, CriteriaMap, Criterion, \
-    ChoiceRatings, ChoiceResult, GenericRatings, PriorityRatings, \
-    DEFAULT_RANDOM_STEPS, DEFAULT_RANDOM_TRIALS, DEFAULT_STABILITY_PERCENTAGE
-from .utility import error
+from .constants import (
+    DEFAULT_RANDOM_STEPS,
+    DEFAULT_RANDOM_TRIALS,
+    DEFAULT_STABILITY_PERCENTAGE,
+)
+from .model import (
+    ChoiceResult,
+    Criterion,
+    Quandary,
+    Results,
+)
+from .messaging import error
 
 
 class _QuandaryRandomizer:
@@ -33,56 +41,91 @@ class _QuandaryRandomizer:
         self.quandary = quandary
 
     @classmethod
-    def _randomize_rating(cls, rating: float, perturbation: float) -> float:
-        return max(min(rating + random.choice([perturbation, -perturbation]), 1), 0)
+    def _randomize_rating(
+            cls,
+            rating: float,
+            perturbation: float
+    ) -> float:
+        return max(
+            min(rating + random.choice([perturbation, -perturbation]), 1),
+            0
+        )
 
     @classmethod
-    def _randomize_generic_ratings(cls, ratings: GenericRatings, factor: float) -> GenericRatings:
+    def _randomize_generic_ratings(
+            cls,
+            ratings: dict[str, float],
+            factor: float,
+    ) -> dict[str, float]:
         return {
             letter: cls._randomize_rating(rating, factor)
             for letter, rating in ratings.items()
         }
 
-    def _randomize_criteria(self, perturbation: float) -> CriteriaMap:
-        criteria: CriteriaMap = {}
+    def _randomize_criteria(
+            self,
+            perturbation: float,
+    ) -> dict[str, Criterion]:
+        criteria: dict[str, Criterion] = {}
         for criterion_letter, criterion in self.quandary.criteria.items():
-            choice_ratings = self._randomize_generic_ratings(criterion.choice_ratings,
-                                                             perturbation)
-            criteria[criterion_letter] = Criterion(criterion.label, choice_ratings)
+            choice_ratings = self._randomize_generic_ratings(
+                criterion.choice_ratings,
+                perturbation,
+            )
+            criteria[criterion_letter] = Criterion(
+                criterion.label,
+                choice_ratings,
+            )
         return criteria
 
-    def _randomize_priorities(self, perturbation: float) -> PriorityRatings:
-        return self._randomize_generic_ratings(self.quandary.priority_ratings, perturbation)
+    def _randomize_priorities(
+            self,
+            perturbation: float,
+    ) -> dict[str, float]:
+        return self._randomize_generic_ratings(
+            self.quandary.priority_ratings,
+            perturbation,
+        )
 
     def randomize(self, perturbation: float) -> Quandary:
-        return Quandary(f'{self.quandary.description} [randomization={perturbation:.2f}%]',
-                        dict(self.quandary.choices),
-                        self._randomize_criteria(perturbation),
-                        self._randomize_priorities(perturbation))
+        return Quandary(
+            f'{self.quandary.description} [randomization={perturbation:.2f}%]',
+            dict(self.quandary.choices),
+            self._randomize_criteria(perturbation),
+            self._randomize_priorities(perturbation),
+        )
 
 
-def _report_unknown_letters(letters: Iterable[GenericLetter], label: str, section: str):
+def _report_unknown_letters(
+        letters: Iterable[str],
+        label: str,
+        section: str,
+):
     sorted_letters = sorted(letters)
     if letters:
-        error(f'Ignored unknown {label} {"letters" if len(sorted_letters) > 1 else "letter"}'
-              f' "{" ".join(sorted_letters)}" in quandary "{section}"')
+        error(f'Ignored unknown {label} {"letters"} in quandary "{section}":'
+              f' "{" ".join(sorted_letters)}"')
 
 
-def analyze_stability(quandary: Quandary,
-                      results: Results,
-                      random_steps: int = DEFAULT_RANDOM_STEPS,
-                      random_trials: int = DEFAULT_RANDOM_TRIALS,
-                      stability_percentage: int = DEFAULT_STABILITY_PERCENTAGE,
-                      ) -> Optional[float]:
+def analyze_stability(
+        quandary: Quandary,
+        results: Results,
+        random_steps: int = DEFAULT_RANDOM_STEPS,
+        random_trials: int = DEFAULT_RANDOM_TRIALS,
+        stability_percentage: int = DEFAULT_STABILITY_PERCENTAGE,
+) -> float | None:
     """
     Calculate stability (see README.md for more information).
 
-    :param quandary: quandary definition
-    :param results: results data
-    :param random_steps: number of random steps (increments)
-    :param random_trials: number of random trials
-    :param stability_percentage: percent limit for considering stable
-    :return: stability value (between 0 and 1) or None if stability % is 0
+    Args:
+        quandary: quandary definition
+        results: results data
+        random_steps: number of random steps (increments)
+        random_trials: number of random trials
+        stability_percentage: percent limit for considering stable
+
+    Returns:
+         stability value (between 0 and 1) or None if stability % is 0
     """
     if stability_percentage == 0:
         return None
@@ -96,7 +139,9 @@ def analyze_stability(quandary: Quandary,
         for _trial in range(1, random_trials + 1):
             randomized_quandary = quandary_randomizer.randomize(perturbation)
             results = resolve_quandary(randomized_quandary)
-            trial_ranked_labels = [ranking.label for ranking in results.choice_rankings]
+            trial_ranked_labels = [
+                ranking.label for ranking in results.choice_rankings
+            ]
             if trial_ranked_labels != ranked_labels:
                 changed_count += 1
         if changed_count / random_trials >= volatility_threshold:
@@ -109,14 +154,19 @@ def resolve_quandary(quandary: Quandary) -> Results:
     """
     Analyze quandary and provide results.
 
-    :param quandary: quandary definition
-    :return: evaluation results
+    Args:
+        quandary: quandary definition
+
+    Returns:
+        evaluation results
     """
-    total_choice_ratings: ChoiceRatings = {letter: 0 for letter in quandary.choices.keys()}
-    bad_ratings_criteria: Set[str] = set()
-    bad_ratings_choices: Set[str] = set()
-    missing_priority_factors: Set[str] = set()
-    missing_choice_ratings: Set[str] = set()
+    total_choice_ratings: dict[str, float] = {}
+    for letter in quandary.choices.keys():
+        total_choice_ratings[letter]  = 0
+    bad_ratings_criteria: set[str] = set()
+    bad_ratings_choices: set[str] = set()
+    missing_priority_factors: set[str] = set()
+    missing_choice_ratings: set[str] = set()
     for criterion_letter, criterion in quandary.criteria.items():
         if criterion_letter not in quandary.criteria:
             bad_ratings_criteria.add(criterion_letter)
@@ -124,8 +174,12 @@ def resolve_quandary(quandary: Quandary) -> Results:
         if criterion_letter not in quandary.priority_ratings:
             missing_priority_factors.add(criterion_letter)
             continue
-        bad_ratings_choices.update(filter(lambda letter: letter not in quandary.choices,
-                                          criterion.choice_ratings.keys()))
+        bad_ratings_choices.update(
+            filter(
+                lambda l: l not in quandary.choices,
+                criterion.choice_ratings.keys()
+            )
+        )
         priority = quandary.priority_ratings[criterion_letter]
         for choice_letter in quandary.choices.keys():
             if choice_letter not in quandary.choices:
@@ -138,10 +192,10 @@ def resolve_quandary(quandary: Quandary) -> Results:
                     criterion.choice_ratings[choice_letter] * priority)
     _report_unknown_letters(bad_ratings_criteria, 'factor', 'ratings')
     _report_unknown_letters(bad_ratings_choices, 'choice', 'ratings')
-    choice_rankings: List[ChoiceResult] = []
+    choice_rankings: list[ChoiceResult] = []
     for choice_letter in quandary.choices.keys():
         label = quandary.choices[choice_letter]
         rating = total_choice_ratings[choice_letter]
         choice_rankings.append(ChoiceResult(label, rating))
-    choice_rankings.sort(key=lambda choice_ranking: choice_ranking.rating, reverse=True)
+    choice_rankings.sort(key=lambda c: c.rating, reverse=True)
     return Results(choice_rankings)

@@ -218,6 +218,13 @@ Confidence is the highest random stress percentage with stable rankings.
 
 ## Installation
 
+### Prerequisites
+
+* A recent Python (author last used 3.15).
+* UV, from https://github.com/astral-sh/uv.
+
+### Installing with Git
+
 For now, the easiest and probably best way to install Quandary is to work with a
 Git "clone" of the GitHub project. This method requires Git be installed and
 available in the shell environment, and that users have some familiarity with
@@ -238,76 +245,11 @@ $ cd quandary
 ## Running
 
 This section assumes an active Bash shell session, e.g. on a Macintosh or Linux
-computer.
-
-### Requirements
-
-* A recent Python (version 3).
-* PyYAML library.
-
-As of this writing, Quandary has been tested with Python versions 3.9 and 3.10.
-All instructions assume the default system Python is a compatible version.
-
-### Option 1 - Use a Python Virtual Environment
-
-Python [virtual environments](https://docs.python.org/3/library/venv.html) avoid
-the need to change the system Python library.
-
-The virtual environment must be activated in order to run Quandary. 
-
-The example below also upgrades the virtual environment's "pip" command for good
-measure. The "requirements.txt" file provides the PyYAML dependency for "pip", 
-the Python package manager.
+computer. UV manages a virtual environment and the PyYAML dependency.
 
 ```bash
 $ cd ~/quandary
-$ python -m venv venv
-$ source venv/bin/activate
-$ pip install --upgrade pip
-$ pip install -r requirements.txt
-```
-
-### Option 2 - Use the System Python Interpreter
-
-The "pip" command needs administrative permission via the "sudo" command in
-order to update the system Python library.
-
-```bash
-$ cd ~/quandary
-$ sudo pip install -r requirements.txt
-```
-
-### Running With the Full Script Path
-
-Quandary can function by using the full path to the "quandary" Bash script in
-the project "bin" folder. The script automatically activates any virtual
-environment found in a sub-folder named "venv".
-
-```bash
-$ ~/quandary/bin/quandary
-```
-
-### Running Without the Full Script Path
-
-Quandary can run without the full script path by adding it to the system
-execution path. This requires permission to modify one of the system path
-folders.
-
-A simple way to add "quandary" to the path is to create a soft link, a.k.a. 
-"symlink", back to the "bin/quandary" script in one of the path folders.
-
-When run through a symlink, the "quandary" script finds all required components
-using paths relative to the script source file.
-
-The example below assumes the user "~/bin" folder is in the execution path, and
-that Quandary resides in "~/quandary". It tests the command by requesting help.
-
-```bash
-$ cd ~/bin
-$ ln -s ~/quandary/bin/quandary .
-$ hash -r
-$ cd
-$ quandary -h
+$ uv run quandary [OPTIONS ...]
 ```
 
 ### Requesting Command Line Help
@@ -316,16 +258,16 @@ The "-h"/"--help" command line option list describes the program and its
 supported options and arguments.
 
 ```bash
-$ quandary -h
+$ uv run quandary -h
 ```
 
 ### Running a Configured Quandary
 
-Given a quandary configuration file "myquandary.yaml", run the following to
-display quandary analysis results.
+Using the included example configuration file "examples/ereader.yaml", run the
+following to display quandary analysis results.
 
 ```bash
-$ quandary myquandary.yaml
+$ uv run quandary examples/myquandary.yaml
 ```
 
 ### Running a Configured Quandary With Detailed Output
@@ -334,5 +276,5 @@ The "-d"/"--details" option provides more detailed results, including the rating
 values derived from configured ratings bars.
 
 ```bash
-$ quandary myquandary.yaml -d
+$ uv run quandary examples/myquandary.yaml -d
 ```

@@ -131,6 +131,9 @@ dmypy.json
 # Apple garbage
 .DS_Store
 
+# UV local data
+uv.lock
+
 /run/
 /tmp/
 /.idea/
