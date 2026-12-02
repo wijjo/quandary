@@ -14,8 +14,6 @@ a quandary. Ratings are specified visually, not numerically, in a compact form.
 The tool evaluates choices based on user-defined criteria, ratings, and
 priorities in order to produce ranked results.
 
-Quandary problems are expressed as [YAML](https://yaml.org) configuration files.
-See "Configuration file format reference."
 
 ## Confidence and Stress Testing
 
@@ -42,9 +40,11 @@ Note that command line options exist which offer ways to alter stress testing
 parameters, like the stability threshold percentage, the number of randomization
 steps, and the number of trials per step.
 
-## Quandary Configurations (YAML format files)
 
-Quandaries are defined in [YAML](https://yaml.org) format configuration files.
+## Quandary Configurations (TOML format files)
+
+Quandaries are defined in [TOML](https://toml.io/en/) format configuration 
+files.
 
 Configurations include the following information:
 
@@ -53,9 +53,10 @@ Configurations include the following information:
   * Each criterion has a ratings bar to rate choices along a horizontal axis.
 * A priority ratings bar provides relative criteria importance.
 
-Please refer to the [YAML](https://yaml.org) documentation for more information
-about its syntax rules. In most cases it may be easier to just start with the
-example configuration as a basis for creating your own.
+Please refer to the [TOML](https://toml.io/en/) documentation for more 
+information about its syntax rules. In most cases it may be easier to just start 
+with the example configuration, examples/ereaders.toml, as a good starting point
+for creating your own.
 
 ## Ratings Bars
 
@@ -75,10 +76,6 @@ Gaps between letters can be occupied by most non-alphabetic characters. Blank
 (" "), underscore ("_"), period ("."), hyphen ("-"), and caret ("^") of valid
 filler characters.
 
-Depending on what filler character is chosen, please be aware that YAML syntax
-rules require quotes around strings containing certain special characters. An
-editor with YAML syntax support should help highlight YAML rule violations.
-
 Future graphical applications could present ratings bars as slider controls with
 multiple "thumb" inputs, one for each choice or criterion letter. This is just
 one possible representation, primarily to help visualize how ratings bars
@@ -97,9 +94,9 @@ numbers derived from the configured ratings bars.
 
 ## Configuration File Format Reference
 
-The configuration file uses YAML format. The overall format is a YAML dictionary
-with four major section keys: "quandary", "choices", "criteria", and
-"priorities". See below for more information about each section.
+The configuration file uses TOML format. The file format has four major 
+sections: "quandary", "choices", "criteria", and "priorities". See below for 
+more information about each section.
 
 Rather than spending time to read and understand this reference section, it may
 be simpler to first look at the configuration example.
@@ -114,95 +111,43 @@ The "quandary" section provides general descriptive information.
 
 ### "choices" Section
 
-The "choices" section lays out alternative choices. It is formatted as a YAML
-dictionary with a letter serving as the key for each choice item.
+The "choices" section lays out alternative choices. It has sub-sections for each
+choice. Each sub-section name is a letter that represents the choice.
 
-#### "choices" Section Item Properties
+#### Choice Sub-section Item Properties
 
 * **name** - Choice name.
-* **(other)** - Other arbitrary properties can provide additional data, 
-  e.g. cost. They are only meaningful to users, and ignored by the tool.
+* **(other)** - Other arbitrary properties can provide additional data, e.g. 
+  cost. They are only meaningful to users, and ignored by the tool.
 
 ### "criteria" Section
 
 The "criteria" section specifies one or more criteria with accompanying ratings.
-It is formatted as a YAML dictionary with a letter serving as the key for each
-criterion item.
+It has a sub-section for each criterion with a unique single letter name to 
+define a criterion.
 
-#### "criteria" Section Item Properties
+#### Criterion Sub-section Item Properties
 
 * **name** - Criterion name or description.
 * **choices** - Choices ratings bar for relative ratings by choice letter.
 
 ### "priorities" Section
 
-The "priorities" section provides priority ratings for the criteria.
-
-#### "priorities" Properties
+The "priorities" section provides priority ratings for the criteria via the
+following property:
 
 * **criteria** - Criteria ratings bar for relative ratings by criterion letter.
 
-## Configuration File Example (YAML)
 
-The quandary configuration below compares 3 premium e-reader devices.
+## Configuration File Example (TOML)
 
-#### File: ereaders.yaml
-
-```yaml
-quandary:
-  description: Premium E-Readers
-
-choices:
-  S:
-    name: Kobo Sage
-    cost: 260
-  L:
-    name: Kobo Libra 2
-    cost: 180
-  P:
-    name: Paperwhite Signature
-    cost: 152
-
-criteria:
-  A:
-    name: Annotation support
-    ratings: ______________LP__________________________S_______
-  B:
-    name: Battery and power
-    ratings: ______________________S_______________PL__________
-  C:
-    name: Cost
-    ratings: __________S___________L___P_______________________
-  D:
-    name: Display
-    ratings: ____________________________________P___L___S_____
-  E:
-    name: Ergonomics
-    ratings: ______________________________P_____S___L_________
-  F:
-    name: File format support
-    ratings: ____________________________________P__L______S___
-  L:
-    name: Library
-    ratings: __________________________P_____________________SL
-  S:
-    name: Store
-    ratings: ________________________SL_______________________P
-  U:
-    name: Usability
-    ratings: ______________________________P________LS_________
-  V:
-    name: Versatility
-    ratings: ___________P______________________SL______________
-
-priorities:
-  ratings: _____A____________V____C__F__B___U___S___DE___L___
-```
+See the examples/ereaders.toml file, It is a quandary model for comparing 3 
+premium e-reader devices.
 
 The following is an example shell session for the above configuration.
 
 ```bash 
-$ quandary ereaders.yaml
+$ quandary ereaders.toml
 
 ::: Premium E-Readers :::
 
@@ -245,7 +190,7 @@ $ cd quandary
 ## Running
 
 This section assumes an active Bash shell session, e.g. on a Macintosh or Linux
-computer. UV manages a virtual environment and the PyYAML dependency.
+computer. UV manages a virtual environment for the application.
 
 ```bash
 $ cd ~/quandary
@@ -263,11 +208,11 @@ $ uv run quandary -h
 
 ### Running a Configured Quandary
 
-Using the included example configuration file "examples/ereader.yaml", run the
+Using the included example configuration file "examples/ereader.toml", run the
 following to display quandary analysis results.
 
 ```bash
-$ uv run quandary examples/myquandary.yaml
+$ uv run quandary examples/myquandary.toml
 ```
 
 ### Running a Configured Quandary With Detailed Output
@@ -276,5 +221,5 @@ The "-d"/"--details" option provides more detailed results, including the rating
 values derived from configured ratings bars.
 
 ```bash
-$ uv run quandary examples/myquandary.yaml -d
+$ uv run quandary examples/myquandary.toml -d
 ```

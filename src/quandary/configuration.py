@@ -17,8 +17,8 @@
 
 """Quandary configuration loading, parsing, and checking."""
 
-import yaml
 from collections.abc import Iterable
+from tomllib import load
 from typing import Any
 
 from .constants import MINIMUM_RATINGS_BAR_WIDTH
@@ -28,11 +28,8 @@ from .messaging import critical_error
 
 def _load(config_path: str) -> dict:
     try:
-        with open(config_path, encoding='utf-8') as stream:
-            raw_data = yaml.safe_load(stream)
-            if not isinstance(raw_data, dict):
-                critical_error('Configuration is not a YAML dictionary.')
-                raise SystemExit(1)
+        with open(config_path, mode='rb') as stream:
+            raw_data = load(stream)
             return raw_data
     except (IOError, OSError) as exc:
         critical_error(f'Failed to load configuration file:'
@@ -185,7 +182,7 @@ class _ConfigurationLoader:
 
 def parse_configuration_file(path: str) -> Quandary:
     """
-    Parse YAML configuration file.
+    Parse configuration file.
 
     Args:
         path: configuration file path
